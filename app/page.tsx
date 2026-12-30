@@ -1,8 +1,106 @@
-'use client';
-import {useState} from 'react';
-import {Mountain,MapPin,ArrowUpRight,ArrowRight,CalendarDays,Users,BedDouble,Clock3,Coffee} from 'lucide-react';
-import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/tabs';
-import {days} from './trip-data';
-import TripMap from './trip-map';
-export default function Home(){const [day,setDay]=useState(1);return <><header className="topbar"><a href="#" className="brand"><Mountain/>行间 <small>TRAVEL NOTES</small></a><nav><a href="#itinerary">每日行程</a><a href="#prepare">出发准备</a><a href="#budget">旅行预算</a></nav><span className="edition">宁夏 · 2026 秋</span></header><main><section className="intro"><div><p className="eyebrow">YINCHUAN / 01—07 OCTOBER</p><h1>银川，慢慢来。</h1><p className="intro-copy">贺兰山下看历史，老城里过日子。<br/>把日落、艺术和音乐，留给这七天。</p><div className="meta"><span><CalendarDays/>10.01 — 10.07</span><span><Users/>2 人同行</span><span><BedDouble/>一间酒店 · 六晚</span></div></div><figure><img src="/yinchuan.png" alt="贺兰山的山脉与山谷景观"/><figcaption>贺兰山 / 原行程配图 · 新华社 / 人民网</figcaption></figure></section><div className="trip-rule"><span>成都东 <ArrowRight/> 银川 <ArrowRight/> 成都东</span><span>不换酒店 · 不去中卫 · 午后留白</span></div><section id="itinerary"><div className="heading"><div><p className="eyebrow">THE ITINERARY</p><h2>七天，刚刚好</h2></div><span className="muted">选择日期，查看当天安排与地点</span></div><Tabs value={day} onValueChange={v=>setDay(Number(v))}><TabsList className="day-tabs">{days.map((d,i)=><TabsTrigger key={i} value={i+1} className="day-tab"><span>DAY 0{i+1}<small>10 / 0{i+1}</small></span>{d.short}</TabsTrigger>)}</TabsList>{days.map((d,i)=><TabsContent key={i} value={i+1}><div className="day-layout"><article><div className="daily-title"><span className="large-number">0{i+1}</span><div><p className="eyebrow">10月{i+1}日 · {d.week}</p><h3>{d.title}</h3></div></div><div className="tags"><span><Clock3/>{d.transit}</span><span>{d.energy}</span></div><p className="day-note">{d.note}</p><ol className="timeline">{d.events.map((e,j)=><li key={j}><time>{e[0]}</time><div><h4>{e[1]}</h4><p>{e[2]}</p>{e[3]&&<a className="place-link" href={'https://uri.amap.com/search?keyword='+encodeURIComponent('银川 '+e[3])+'&city=银川&callnative=0'} target="_blank" rel="noreferrer"><MapPin/>{e[3]}<ArrowUpRight/></a>}</div></li>)}</ol><div className="tip"><Coffee/><p>{d.tip}</p></div></article><aside className="map-column"><div className="map-heading"><span><MapPin/> 当天地理位置</span><span className="live-dot">OpenStreetMap</span></div><TripMap day={i+1}/><div className="route-summary"><p className="eyebrow">TODAY'S RHYTHM</p><h4>{d.rhythm}</h4><p>{d.route}</p></div></aside></div></TabsContent>)}</Tabs></section><section id="prepare"><div className="heading"><div><p className="eyebrow">BEFORE YOU GO</p><h2>先订好，再慢慢出发</h2></div><a className="text-link" href="https://www.12306.cn/" target="_blank" rel="noreferrer">打开 12306 <ArrowUpRight/></a></div><div className="prepare-grid"><article><h3>记住这几个日子</h3>{[['现在—9/15','订 6 晚可免费取消酒店'],['9/16 晚 → 9/17','预填购票信息 → 抢 10/1 去程'],['9/22 晚 → 9/23','预填购票信息 → 抢 10/7 返程'],['9/25 起','查看铜管 10/4、10/6 演出排期'],['9/27—9/29','预约博物馆，确认各场馆国庆开放'],['9/30','查看天气，决定是否保留览山日落']].map(([date,text])=><div className="booking-row" key={date}><time>{date}</time><p>{text}</p></div>)}<p className="fine">抢票日期按原文 15 天预售期安排；准确起售时间与放票信息以 12306 为准。</p></article><article className="hotel"><BedDouble/><p className="eyebrow">ONE BASE, SIX NIGHTS</p><h3>人民广场—北京中路</h3><p>以金凤区为据点，兼顾银川站、西线景点与兴庆老城。10/1 入住、10/7 退房，全程不换酒店。</p><div className="hotel-price">¥350–450 <span>/ 间 / 晚 · 目标价</span></div><p>查找全季、亚朵、桔子等中档连锁，也可比较银川中心智选假日。凯宾斯基、JW 万豪作高预算备选。</p><a className="text-link" href="https://uri.amap.com/search?keyword=银川人民广场酒店&city=银川&callnative=0" target="_blank" rel="noreferrer">查看周边酒店 <ArrowUpRight/></a><p className="fine">酒店尚未选定。优先免费取消，核对具体位置、六晚总价及取消截止时间。</p></article></div><div className="train-grid">{[{title:'10 / 01 去程',route:'成都东 → 银川',code:'D1998',time:'06:09 → 12:57',price:'¥549 / 人',alt:'备选 D1204 09:24–17:41 · 约 ¥562 / 人；G3442 11:20–19:25 · 约 ¥578 / 人。首选无票时同时候补三班。'},{title:'10 / 07 返程',route:'银川 → 成都东',code:'D1709',time:'09:08 → 16:49',price:'¥587 / 人',alt:'备选 D1957 08:11–15:54 · 约 ¥549 / 人；D1203 13:11–21:06。优先同时候补 D1709 和 D1957。'}].map(t=><article className="train" key={t.code}><p className="eyebrow">{t.title}</p><h3>{t.route}<small>{t.code}</small></h3><div className="train-time">{t.time}<span>{t.price}</span></div><p>{t.alt}</p></article>)}</div><p className="fine">车次、时刻、价格来自原行程，非实时票务信息，均以出票为准。接受非相邻座位可扩大候补选择。</p></section><section id="budget" className="budget"><div><p className="eyebrow">TRAVEL BUDGET / FOR TWO</p><h2>舒服地玩，心里有数。</h2><p className="budget-total">¥8,500–9,500</p><p className="muted">两人目标预算 · 含往返动车与六晚住宿</p><p className="fine">分项合计范围 ¥7,640–10,370。金额为原文计划估算，并非实时报价；记账时注意餐饮与酒吧费用避免重复。</p></div><div className="budget-items">{[['往返动车','约 ¥2,270'],['六晚住宿','¥2,100–2,700'],['市内及郊区打车','¥500–800'],['西夏陵、岩画等门票','¥350–500'],['动物园 / 其他小门票','¥20–100'],['Livehouse','¥0–400'],['餐饮','¥1,900–2,500'],['精酿 / 葡萄酒','¥300–600'],['零食、市场与伴手礼','¥200–500']].map(([a,b])=><div key={a}><span>{a}</span><strong>{b}</strong></div>)}</div></section><footer><span><Mountain/> 银川 · 七日慢游</span><p>根据提供的行程整理 · 2026.09.09<br/>开放、票价、交通与演出以出行前官方公告为准。</p><a href="#">回到顶部 ↑</a></footer></main></>}
+'use client'
+import {useState} from 'react'
+import {Mountain, MapPin, ArrowUpRight, CalendarDays, BedDouble, BusFront, Coffee} from 'lucide-react'
+import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/tabs'
+import {WinterGuide,Tickets,trains} from './winter-guide'
+import TripMap from './trip-map'
+import {stays,winterMapDays,winterPlaces} from './winter-map'
+import {winterDays} from './winter-data'
 
+function Valley(){
+  return <figure>
+    <svg viewBox="0 0 540 240" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="540" height="240" fill="#eee1c4"/>
+      <circle cx="364" cy="76" r="43" fill="#d67c47"/>
+      <path fill="#c6b28a" d="M0 83L94 40 196 97 240 73 328 117 448 61 540 102V240H0Z"/>
+      <path fill="#899477" d="M0 53Q93 72 164 108T313 134L407 109 540 59V240H0Z"/>
+      <path fill="#546e5f" d="M0 101Q80 95 164 138T346 151L540 94V240H0Z"/>
+      <path fill="#e6dabc" d="M300 143Q454 154 282 173T368 240H183Q84 190 258 169T300 143"/>
+      <path fill="#344e42" d="M0 144L93 162 211 240H0ZM540 131L448 158 322 212 393 240H540Z"/>
+    </svg>
+    <figcaption>攀枝花 3 晚　／　米易 1 晚　／　西昌 2 晚</figcaption>
+  </figure>
+}
+
+export default function Home(){
+  const [day,setDay]=useState(1)
+  return <>
+    <header className="topbar">
+      <a href="#" className="brand"><Mountain/>行间 <small>TRAVEL NOTES</small></a>
+      <nav><a href="#itinerary">每日行程</a><a href="#prepare">交通、住宿与门票</a></nav>
+      <span className="edition">四川 · 2027 冬</span>
+    </header>
+    <main>
+      <section className="intro">
+        <div>
+          <p className="eyebrow">SOUTHWEST SICHUAN / JAN 2027</p>
+          <h1>川西南，向阳走。</h1>
+          <p className="intro-copy">在攀枝花逛早市、走矿区老街，到米易摘果子。<br/>最后两晚住西昌，清晨看候鸟，周日去礼州赶集。</p>
+          <div className="meta"><span><CalendarDays/>暂定 2027.01.25 — 01.31</span><span><BedDouble/>七天六晚</span></div>
+        </div>
+        <Valley/>
+      </section>
+      <div className="trip-rule"><span>成都 → 攀枝花 → 米易 → 西昌 → 成都</span><span>城际动车 · 市内公交与步行优先</span></div>
+      <section id="itinerary">
+        <div className="heading"><div><p className="eyebrow">THE ITINERARY</p><h2>沿途七日</h2></div><span className="muted">点地点名称，在高德地图中查找</span></div>
+        <Tabs value={day} onValueChange={v=>setDay(Number(v))}>
+          <TabsList className="day-tabs winter-tabs" aria-label="行程日期">
+            {winterDays.map((d,i)=><TabsTrigger key={d.short} value={i+1} className="day-tab">
+              <span>01 / {25+i}<small>周{'一二三四五六日'[i]}</small></span>{d.short}
+            </TabsTrigger>)}
+          </TabsList>
+          {winterDays.map((d,i)=><TabsContent key={d.short} value={i+1}>
+            <div className="day-layout">
+              <article>
+                <div className="daily-title"><span className="large-number">0{i+1}</span><div>
+                  <p className="eyebrow">1 月 {25+i} 日 · {d.city}</p><h3>{d.title}</h3>
+                </div></div>
+                {trains.filter(t=>t.day===i+1).map(t=><a className="winter-ticket" key={t.code} href="#prepare">
+                  <strong>{t.code}　{t.time}</strong>　{t.route} · 参考班次 ↓
+                </a>)}
+                <ol className="timeline winter-events">
+                  {d.events.map(([time,title,details,place])=><li key={title}>
+                    <time>{time}</time><div><h4>{title}</h4><p>{details}</p>
+                    {place&&<a className="place-link" href={'https://uri.amap.com/search?'+new URLSearchParams({keyword:d.city+' '+place,city:d.city==='米易'?'攀枝花':d.city,callnative:'0'})} target="_blank" rel="noreferrer"><MapPin/>{place}<ArrowUpRight/></a>}
+                    </div>
+                  </li>)}
+                </ol>
+              </article>
+              <aside className="winter-map">
+                <div className="winter-travel">
+                <div className="map-heading"><span><BusFront/> 当天怎么走</span></div>
+                <p>{d.travel}</p>
+                {i===2&&<a className="text-link" href="https://www.sohu.com/a/978548403_120713365" target="_blank" rel="noreferrer">查看仁和融媒 2026 年专线公告 ↗</a>}
+                <div className="tip"><Coffee/><p>{d.tip}</p></div>
+                <p><BedDouble size={17}/> {i===6?'当晚回成都':winterPlaces[stays[i<3?0:i===3?1:2][1]].name}</p>
+                </div>
+                <TripMap day={i+1} itinerary={winterMapDays} places={winterPlaces}/>
+              </aside>
+            </div>
+          </TabsContent>)}
+        </Tabs>
+      </section>
+      <section id="prepare">
+        <div className="heading"><div><p className="eyebrow">BEFORE YOU GO</p><h2>交通、住宿与门票</h2></div>
+          <a className="text-link" href="https://www.12306.cn/" target="_blank" rel="noreferrer">打开 12306 <ArrowUpRight/></a>
+        </div>
+        <WinterGuide/>
+        <div className="prepare-grid">
+          <article><h3>三处落脚点</h3>
+            {stays.map(([date,key,nights])=>{
+              const area=winterPlaces[key]
+              return <div className="booking-row" key={key}><time>{date}</time><div>
+                <strong>{area.city} · {nights}</strong>
+                <p>{area.keyword}周边 {area.radius} 米</p><p>{area.travel}</p>
+                <a className="place-link" href={'https://uri.amap.com/search?'+new URLSearchParams({keyword:area.city+''+area.keyword+'附近酒店',city:area.city!,callnative:'0'})} target="_blank" rel="noreferrer">查找附近酒店 <ArrowUpRight/></a>
+              </div></div>
+            })}
+            <p className="fine">地图虚线圈为建议选房范围，尚未预订。等位时间为行程预留，非实时排队数据。</p>
+          </article>
+          <Tickets/>
+        </div>
+      </section>
+      <footer><span><Mountain/> 川西南 · 冬日七日</span><a href="#">回到顶部 ↑</a></footer>
+    </main>
+  </>
+}

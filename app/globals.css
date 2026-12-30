@@ -9,3 +9,19 @@
 @media(max-width:700px){.travel-tools{grid-template-columns:1fr}.live-tools button{flex:1}.route-select label{grid-template-columns:1fr}.route-modes{display:grid;grid-template-columns:1fr 1fr}.route-result{align-items:flex-start}.route-result p{text-align:right}.map{height:340px}}
 .live-dot{font-size:0}.live-dot:after{content:'高德地图';font-size:12px}
 .inline-refresh{border:1px solid #cfd7c4;background:#f8f9f4;color:#506443;border-radius:4px;padding:4px 8px;font-size:12px;white-space:nowrap}.weather-card .inline-refresh{margin-left:auto}.route-result>div{display:flex;flex-direction:column}.route-result small,.cache-note{font-size:11px;color:#8a907f}.place-detail>.inline-refresh{float:right}.place-detail>.cache-note{display:block;margin-top:4px}.route-result>.inline-refresh{margin-left:auto}
+
+.winter-tabs[data-slot]{justify-content:flex-start;overflow-x:auto}
+.winter-events{margin-top:30px}
+.winter-travel{align-self:start;background:#eeefe6;padding:24px;border-radius:6px;line-height:1.9}
+.winter-travel>p{margin-top:16px;font-size:15px}
+.winter-travel>p:last-child{display:flex;align-items:center;gap:8px}
+body:has(.winter-tabs) .plan-switch a:first-child,
+body:not(:has(.winter-tabs)) .plan-switch a:last-child{background:#536048;color:white}
+
+.winter-map{min-width:0}.winter-map .winter-travel{margin-bottom:20px}.winter-map .route-select label{grid-template-columns:auto minmax(0,1fr)}
+.winter-ticket{display:block;background:#e9ecdf;padding:12px 16px;margin-top:18px;border-radius:5px;color:#435239;font-size:14px}
+.winter-guide{margin-bottom:30px}
+.winter-guide .prepare-grid{margin:16px 0;gap:14px}
+.winter-guide article{padding:18px;border:1px solid var(--border);border-radius:6px}
+.winter-guide article strong{display:block;color:#536048;margin:6px 0}
+.winter-guide p:not(.eyebrow){font-size:14px;color:#63685d}
