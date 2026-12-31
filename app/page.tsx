@@ -4,8 +4,8 @@ import {Mountain, MapPin, ArrowUpRight, CalendarDays, BedDouble, BusFront, Coffe
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/tabs'
 import {WinterGuide,Tickets,trains} from './winter-guide'
 import TripMap from './trip-map'
-import {stays,winterMapDays,winterPlaces} from './winter-map'
-import {winterDays} from './winter-data'
+import {stays,valleyMapDays,winterMapDays,winterPlaces} from './winter-map'
+import {miyiDay,winterDays} from './winter-data'
 
 function Valley(){
   return <figure>
@@ -24,6 +24,9 @@ function Valley(){
 
 export default function Home(){
   const [day,setDay]=useState(1)
+  const [valley,setValley]=useState(false)
+  const itinerary=valley?valleyMapDays:winterMapDays
+  const days=winterDays.map((d,i)=>i===3&&valley?miyiDay(true):d)
   return <>
     <header className="topbar">
       <a href="#" className="brand"><Mountain/>行间 <small>TRAVEL NOTES</small></a>
@@ -35,7 +38,7 @@ export default function Home(){
         <div>
           <p className="eyebrow">SOUTHWEST SICHUAN / JAN 2027</p>
           <h1>川西南，向阳走。</h1>
-          <p className="intro-copy">在攀枝花逛早市、走矿区老街，到米易摘果子。<br/>最后两晚住西昌，清晨看候鸟，周日去礼州赶集。</p>
+          <p className="intro-copy">在攀枝花逛早市、走矿区老街，到米易看{valley?"太阳谷":"新山梯田"}。<br/>最后两晚住西昌，清晨看候鸟，周日去礼州赶集。</p>
           <div className="meta"><span><CalendarDays/>暂定 2027.01.25 — 01.31</span><span><BedDouble/>七天六晚</span></div>
         </div>
         <Valley/>
@@ -49,7 +52,11 @@ export default function Home(){
               <span>01 / {25+i}<small>周{'一二三四五六日'[i]}</small></span>{d.short}
             </TabsTrigger>)}
           </TabsList>
-          {winterDays.map((d,i)=><TabsContent key={d.short} value={i+1}>
+          {days.map((d,i)=><TabsContent key={d.short} value={i+1}>
+            {i===3&&<div className="miyi-choice" role="group" aria-label="米易下午行程">
+              <button type="button" aria-pressed={!valley} onClick={()=>setValley(false)}>主选 · 新山梯田</button>
+              <button type="button" aria-pressed={valley} onClick={()=>setValley(true)}>备选 · 太阳谷</button>
+            </div>}
             <div className="day-layout">
               <article>
                 <div className="daily-title"><span className="large-number">0{i+1}</span><div>
@@ -74,7 +81,7 @@ export default function Home(){
                 <div className="tip"><Coffee/><p>{d.tip}</p></div>
                 <p><BedDouble size={17}/> {i===6?'当晚回成都':winterPlaces[stays[i<3?0:i===3?1:2][1]].name}</p>
                 </div>
-                <TripMap day={i+1} itinerary={winterMapDays} places={winterPlaces}/>
+                <TripMap key={String(valley)} day={i+1} itinerary={itinerary} places={winterPlaces}/>
               </aside>
             </div>
           </TabsContent>)}

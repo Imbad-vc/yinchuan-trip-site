@@ -96,7 +96,7 @@ const routePath=(item:any):[number,number][]=>{
   ]);
 };
 
-export type MapDay=Pick<TripDay,'city'|'places'|'food'> & {defaultMode?:RouteMode;segments?:[string,string][]}
+export type MapDay=Pick<TripDay,'city'|'places'|'food'> & {segmentModes?:RouteMode[];defaultMode?:RouteMode;segments?:[string,string][]}
 const coords=(p:Place):[number,number]=>p.gcj?[p.lng,p.lat]:wgs84ToGcj02(p.lng,p.lat)
 
 export default function TripMap({day,itinerary=days,showTransit=itinerary!==days,places=defaultPlaces}:{
@@ -178,7 +178,7 @@ export default function TripMap({day,itinerary=days,showTransit=itinerary!==days
     setPoiCacheNote('正在刷新…');try{await loadPlugins(AMap,['AMap.PlaceSearch']);const search=new AMap.PlaceSearch({city,citylimit:true,extensions:'all',pageSize:5});search.search(place.keyword??place.name.replace(/（.*?）/g,''),(resultStatus:string,result:any)=>{if(resultStatus!=='complete'){setPoiCacheNote('地点信息刷新失败');return}const poi=result.poiList?.pois?.[0];if(poi){const value={address:poi.address,tel:Array.isArray(poi.tel)?poi.tel.join('、'):poi.tel,type:poi.type};writeCache(key,value);setPoiInfo(value);setPoiCacheNote('刚刚刷新并缓存')}})}catch{setPoiInfo(null);setPoiCacheNote('地点信息刷新失败')}};
 
   useEffect(()=>{
-    let alive=true;let instance:any;setTraffic(false);setMapReady(false);setStatus('正在载入地图…');setSelected(null);setPoiCacheNote('');setWeather(null);setWeatherCacheNote('');setRouteSummary(null);setRouteCacheNote('');setRouteIndex(0);setRouteStatus('正在准备当天路线…');
+    let alive=true;let instance:any;setTraffic(false);setMapReady(false);setStatus('正在载入地图…');setSelected(null);setPoiCacheNote('');setWeather(null);setWeatherCacheNote('');setRouteSummary(null);setRouteCacheNote('');setRouteIndex(0);if(current.segmentModes)setRouteMode(current.segmentModes[0]);setRouteStatus('正在准备当天路线…');
     getAmap().then(async AMap=>{
       if(!alive||!ref.current)return;
       instance=new AMap.Map(ref.current,{zoom:11,center:coords(shown[0]??defaultPlaces.yinchuanHotel),viewMode:'2D',scrollWheel:false,mapStyle:'amap://styles/normal'});map.current=instance;
@@ -222,7 +222,12 @@ export default function TripMap({day,itinerary=days,showTransit=itinerary!==days
       <div className="live-tools"><button className={traffic?'active':''} onClick={toggleTraffic}>{traffic?'关闭':'显示'}实时路况</button>{traffic&&<button onClick={()=>trafficLayer.current?.reload?.()}>刷新路况</button>}<button onClick={()=>locateAndRoute(false)} disabled={locating}>{locating?'正在定位…':'从我当前位置出发'}</button>{hasPosition&&<button onClick={()=>locateAndRoute(true)} disabled={locating}>刷新定位</button>}</div>
     </section>
     {!all&&routeFrom&&routeTo&&<section className="route-planner" aria-label="真实路线规划">
-      <div className="route-select"><label>路线段<select value={routeIndex} onChange={e=>setRouteIndex(Number(e.target.value))}>{segments.map(([p,to],i)=><option value={i} key={i}>{p.name} → {to.name}</option>)}</select></label></div>
+      <div className="route-select"><label>路线段<select value={routeIndex} onChange={e=>{
+        const index=Number(e.target.value);
+        setRouteIndex(index);
+        const mode=current.segmentModes?.[index];
+        if(mode)setRouteMode(mode);
+      }}>{segments.map(([p,to],i)=><option value={i} key={i}>{p.name} → {to.name}</option>)}</select></label></div>
       <div className="route-modes">{([['transit','公交 / 地铁'],['walk','步行'],['ride','骑行'],['drive','驾车 / 网约车']] as [RouteMode,string][]).map(([mode,label])=><button className={routeMode===mode?'active':''} onClick={()=>setRouteMode(mode)} key={mode}>{label}</button>)}</div>
       <div className="route-result"><div><strong>{routeStatus}</strong>{routeCacheNote&&<small>{routeCacheNote}</small>}</div>{routeSummary&&<p>{routeSummary.duration} · {routeSummary.distance}<span>{routeSummary.detail}</span></p>}<button className="inline-refresh" onClick={()=>planRoute(routeMode,undefined,true)}>刷新路线</button></div>
     </section>}
@@ -232,6 +237,6 @@ export default function TripMap({day,itinerary=days,showTransit=itinerary!==days
     <p className="map-caption"><span className="legend-attraction">1</span> 景点 / 活动点{shown.some(p=>p.kind)&&<>　<span className="legend-hotel">🛏</span> {places===defaultPlaces?'酒店':'住宿建议圈'}　<span className="legend-food">🍴</span> 餐馆{shown.some(p=>p.alternate)&&<>　<span className="legend-alt">🍴</span> 同类备选</>}</>}</p>
     <div className="map-places">{shown.map((p,i)=><button key={p.name} className={(selected?.name===p.name?'selected ':'')+(p.kind==='restaurant'?'restaurant-place ':'')+(p.kind==='hotel'?'hotel-place ':'')+(p.alternate?'alternate-place':'')} onClick={()=>{loadPoiInfo(p);map.current?.setZoomAndCenter(14,coords(p),true)}}><b>{p.kind==='restaurant'?'餐':p.kind==='hotel'?'住':shown.slice(0,i+1).filter(item=>!item.kind).length}</b>{p.name}</button>)}</div>
     {selected&&<div className="place-detail"><strong>{selected.name}</strong><button className="inline-refresh" onClick={()=>loadPoiInfo(selected,true)}>刷新地点信息</button>{poiCacheNote&&<small className="cache-note">{poiCacheNote}</small>}<p>{selected.note}</p>{poiInfo?.address&&<p>高德地址：{poiInfo.address}</p>}{poiInfo?.tel&&<p>电话：{poiInfo.tel}</p>}{showTransit&&selected.travel&&<p className="place-transit"><BusFront/> {selected.travel}</p>}<p>{selected.lat.toFixed(5)}° N, {selected.lng.toFixed(5)}° E · {selected.gcj?"GCJ-02":"WGS84"}</p><a href={selected.source} target="_blank" rel="noreferrer">查看位置来源 ↗</a><a href={'https://uri.amap.com/navigation?to='+coords(selected).join(',')+','+encodeURIComponent(selected.name)+'&mode=car&policy=1&callnative=1&src=yinchuan-trip'} target="_blank" rel="noreferrer">从当前位置导航 ↗</a></div>}
-    <p className="fine">{places!==defaultPlaces?'住宿圈按中心地标规划，实际路线以订房地址为准。短途可切换步行，果园与城际动车另行安排。':current.food.length?'餐馆按当天动线穿插，分店信息请在出发前确认。':'仅规划已确定地点间的市内路段，动车、未定住宿、餐馆和果园不参与规划。'}</p>
+    <p className="fine">{places!==defaultPlaces?'住宿圈按中心地标规划，实际路线以订房地址为准。短途可切换步行，城际动车另行安排。':current.food.length?'餐馆按当天动线穿插，分店信息请在出发前确认。':'仅规划已确定地点间的市内路段，动车、未定住宿、餐馆不参与规划。'}</p>
   </>;
 }

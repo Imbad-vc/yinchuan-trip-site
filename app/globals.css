@@ -25,3 +25,6 @@ body:not(:has(.winter-tabs)) .plan-switch a:last-child{background:#536048;color:
 .winter-guide article{padding:18px;border:1px solid var(--border);border-radius:6px}
 .winter-guide article strong{display:block;color:#536048;margin:6px 0}
 .winter-guide p:not(.eyebrow){font-size:14px;color:#63685d}
+.miyi-choice{display:flex;gap:8px;margin:18px 0}
+.miyi-choice button{flex:1;max-width:215px;border:1px solid var(--border);border-radius:5px;padding:10px 4px;font-size:14px}
+.miyi-choice button[aria-pressed=true]{background:#536048;color:white}

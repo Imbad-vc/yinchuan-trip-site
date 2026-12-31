@@ -12,7 +12,7 @@ export const winterPlaces = {
   song:restaurant(p,'宋艳华餐馆（凤凰美食城店）',101.710401,26.579687,'人民街与凤凰东街交叉口附近','从渡口桥南乘公交去凤凰美食城。','宋艳华餐厅'),
   farm:restaurant(p,'迤沙拉郑家姐妹农家菜',101.872522,26.216415,'平地镇迤沙拉村四组3号','村内步行前往，午餐时确认观景台接驳。'),
   jelly:restaurant(m,'撒莲曾凉粉（桥东店）',102.110582,26.884818,'桥东街20号','米易东站乘公交到县城，不去撒莲镇总店。'),
-  pot:restaurant(m,'幺妹铜火锅',102.109479,26.892641,'激情广场步行街附近','从河滨公园步行约 1 km。'),
+  pot:restaurant(m,'幺妹铜火锅',102.109479,26.892641,'激情广场步行街附近','下山直接到激情广场，餐后步行去河滨公园。'),
   bbq:restaurant(x,'李小肠烧烤（建昌古城店）',102.271778,27.892067,'涌泉街6-7-9号','大通门旁步行约 120 米。','老号李小肠古城店'),
   fish:restaurant(x,'湖光山色·邛海鱼庄',102.276543,27.831149,'海滨中路131号','从观鸟岛沿湖步行或乘公交去邛海公园。'),
   yi:restaurant(x,'彝风人家（创业园区店）',102.274827,27.875424,'东南街40号','日落后乘公交回城区用餐。'),
@@ -29,6 +29,8 @@ export const winterPlaces = {
   village:stop(p,'迤沙拉历史文化景区',101.871641,26.219146,'银泰城换旅游专线，到村先问返程上车点。'),
   canyon:stop(p,'金沙江观景台',101.875412,26.19415,'先确认风车公园门口的观景台专线是否从村内发车，不能衔接就只逛古村。','迤沙拉金沙江大峡谷观景台'),
   east:stop(m,'米易东站',102.128306,26.905952,'公交到县城，先吃凉粉再寄存行李。'),
+  terraces:stop(m,'新山傈僳梯田',102.157198,26.809014,'从县城预约往返车，约定 16:20 接回。','米易梯田'),
+  valley:stop(m,'金杯半山·米易太阳谷',102.112858,26.822469,'先确认访客入口，再约车往返，16:50 下山。','米易太阳谷'),
   river:stop(m,'河滨公园',102.108585,26.889938,'从县城步行到安宁河畔。'),
   west:stop(x,'西昌西站',102.161793,27.868233,'进出城区先查公交，带行李预留换乘时间。'),
   shops:stop(x,'上顺城街',102.268777,27.891705,'公交到顺城街口后步行。'),
@@ -57,7 +59,7 @@ const stops:Key[][]=[
   ['south','noodles','panStay','mine','panStay'],
   ['panStay','market','museum','panStay','street','bridge','song','panStay'],
   ['panStay','yintai','village','farm','canyon','village','yintai','panStay'],
-  ['east','jelly','miStay','river','pot','miStay'],
+  ['east','jelly','miStay','terraces','pot','river','miStay'],
   ['west','xiStay','shops','gate','bbq','xiStay'],
   ['xiStay','birds','wetland','fish','yi'],
   ['xiStay','bus','fair','bus','xiStay','west']
@@ -75,10 +77,14 @@ const meals:[Key,string,string,string,string][][]=[
   [['fair','08:00','赶集','礼州油糕和集市小吃，出发前确认集期。','10']]
 ]
 export const winterMapDays:MapDay[]=winterDays.map(({city},i)=>({
-  defaultMode:'transit',city,places:stops[i],
+  segmentModes:i===3?['transit','walk','drive','drive','walk','walk']:undefined,city,places:stops[i],
   food:meals[i].map(([place,time,role,note,minutes])=>({
     place,time,role,note,name:winterPlaces[place].name,wait:'预留 '+minutes+' 分钟等候'
   })),
   segments:i===5?[['xiStay','birds'],['birds','fish'],['fish','yi'],['yi','xiStay'],
     ['xiStay','wetland'],['wetland','fish']]:undefined,
 }))
+
+export const valleyMapDays= winterMapDays.map((day,i)=>i===3
+  ? {...day,places:day.places.map(key=>key==='terraces'?'valley':key)}
+  : day)
